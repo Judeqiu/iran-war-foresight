@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>美伊战争 · Foresight 因果链分析</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  .hero {
+    background: #0b0b0b;
+    color: #c4bfb5;
+    font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", serif;
+    height: 100vh;
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .bg {
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse at 55% 45%, rgba(160,70,50,0.04) 0%, transparent 65%),
+                radial-gradient(ellipse at 40% 55%, rgba(180,140,80,0.025) 0%, transparent 60%);
+    animation: shift 30s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes shift {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+  }
+
+  .line-h {
+    position: fixed; top: 48%; left: 10%; right: 10%;
+    height: 0.5px;
+    background: rgba(190,180,165,0.10);
+    pointer-events: none;
+  }
+
+  .container {
+    position: relative; z-index: 2;
+    text-align: center;
+    animation: rise 2s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(32px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .title {
+    font-size: clamp(48px, 7vw, 84px);
+    font-weight: 400;
+    letter-spacing: 0.2em;
+    color: #d6d0c4;
+    line-height: 1.1;
+  }
+
+  .subtitle {
+    font-size: clamp(14px, 1.4vw, 18px);
+    color: #7a746e;
+    letter-spacing: 0.3em;
+    margin-top: 1.8vh;
+    font-family: "SF Pro Display", "Helvetica Neue", sans-serif;
+  }
+
+  .divider {
+    width: clamp(40px, 5vw, 72px);
+    height: 0.5px;
+    background: rgba(190,180,165,0.2);
+    margin: 4vh auto;
+  }
+
+  .tagline {
+    font-size: clamp(13px, 1.1vw, 15px);
+    color: #5e5a55;
+    letter-spacing: 0.15em;
+    line-height: 1.8;
+  }
+
+  #halo {
+    position: fixed; inset: 0; z-index: 1;
+    pointer-events: none;
+  }
+
+  .scroll-hint {
+    position: absolute; bottom: 3vh; left: 50%; transform: translateX(-50%);
+    z-index: 5;
+    color: #5e5a55;
+    font-size: 12px;
+    letter-spacing: 0.2em;
+    font-family: "SF Pro Display", "Helvetica Neue", sans-serif;
+    animation: bounce 2s ease-in-out infinite;
+    cursor: pointer;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50% { transform: translateX(-50%) translateY(8px); }
+  }
+
+  body {
+    background: #0b0b0b;
+    color: #c4bfb5;
+    font-family: "Noto Serif SC", "Source Han Serif SC", "Songti SC", serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .content {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 80px 24px 120px;
+  }
+
+  .content h2 {
+    font-size: 26px;
+    font-weight: 400;
+    color: #d6d0c4;
+    margin: 60px 0 8px;
+    letter-spacing: 0.05em;
+    border-left: 3px solid rgba(190,180,165,0.25);
+    padding-left: 18px;
+  }
+
+  .content h2:first-child { margin-top: 0; }
+
+  .content h3 {
+    font-size: 17px;
+    font-weight: 400;
+    color: #b0a898;
+    margin: 32px 0 6px;
+    letter-spacing: 0.05em;
+  }
+
+  .content p {
+    font-size: 15px;
+    line-height: 1.9;
+    color: #8a8580;
+    margin-bottom: 16px;
+  }
+
+  .content p strong { color: #c4bfb5; font-weight: 500; }
+  .content p em { color: #7a746e; font-style: italic; }
+
+  .stats-strip {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 40px 0;
+  }
+
+  .stat-card {
+    flex: 1;
+    min-width: 150px;
+    text-align: center;
+    padding: 20px 16px;
+    border: 0.5px solid rgba(190,180,165,0.12);
+    border-radius: 4px;
+  }
+
+  .stat-card .num {
+    font-size: 28px;
+    color: #d6d0c4;
+    font-family: "SF Mono", "Menlo", monospace;
+    letter-spacing: 0.02em;
+  }
+
+  .stat-card .label {
+    font-size: 12px;
+    color: #5e5a55;
+    margin-top: 6px;
+    letter-spacing: 0.1em;
+  }
+
+  .chain-block { margin: 24px 0; }
+
+  .chain-step {
+    display: flex;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 0.5px solid rgba(190,180,165,0.06);
+    line-height: 1.7;
+  }
+
+  .chain-step .num {
+    font-family: "SF Mono", "Menlo", monospace;
+    font-size: 12px;
+    color: #5e5a55;
+    white-space: nowrap;
+    padding-top: 2px;
+    min-width: 100px;
+    text-align: right;
+  }
+
+  .chain-step .text {
+    flex: 1;
+    font-size: 14px;
+    color: #8a8580;
+  }
+
+  .chain-step .text strong { color: #c4bfb5; font-weight: 500; }
+  .chain-step .text .highlight { color: #b8a88a; }
+
+  .chain-step .text .fork {
+    display: block;
+    color: #7a746e;
+    font-size: 13px;
+    margin-top: 4px;
+    padding-left: 16px;
+    border-left: 2px solid rgba(190,180,165,0.15);
+  }
+
+  .chain-step .text .path-a {
+    display: block;
+    color: #b8966a;
+    font-size: 13px;
+    margin-top: 3px;
+    padding-left: 16px;
+    border-left: 2px solid rgba(190,150,100,0.2);
+  }
+
+  .chain-step .text .path-b {
+    display: block;
+    color: #7a8a9a;
+    font-size: 13px;
+    margin-top: 3px;
+    padding-left: 16px;
+    border-left: 2px solid rgba(130,150,170,0.2);
+  }
+
+  .chain-step .text .path-c {
+    display: block;
+    color: #8a7a8a;
+    font-size: 13px;
+    margin-top: 3px;
+    padding-left: 16px;
+    border-left: 2px solid rgba(150,130,150,0.2);
+  }
+
+  .first-cause {
+    margin: 24px 0;
+    padding: 20px;
+    border: 0.5px solid rgba(190,180,165,0.15);
+    border-radius: 4px;
+    background: rgba(190,180,165,0.02);
+  }
+
+  .first-cause p { margin-bottom: 0; }
+
+  .map-container {
+    margin: 32px 0;
+    padding: 24px;
+    border: 0.5px solid rgba(190,180,165,0.1);
+    border-radius: 4px;
+    background: rgba(190,180,165,0.02);
+    font-size: 13px;
+    line-height: 2.2;
+    color: #8a8580;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+
+  .fork-box {
+    margin: 24px 0;
+    padding: 20px;
+    border: 0.5px solid rgba(190,180,165,0.12);
+    border-radius: 4px;
+    background: rgba(190,180,165,0.02);
+  }
+
+  .fork-box h4 {
+    font-size: 13px;
+    font-weight: 500;
+    color: #b0a898;
+    letter-spacing: 0.1em;
+    margin-bottom: 10px;
+  }
+
+  .fork-item {
+    display: flex;
+    gap: 12px;
+    padding: 6px 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #8a8580;
+  }
+
+  .fork-item .tag {
+    font-family: "SF Mono", "Menlo", monospace;
+    font-size: 11px;
+    color: #5e5a55;
+    white-space: nowrap;
+    min-width: 60px;
+    text-align: right;
+  }
+
+  .fork-item .tag.a { color: #b8966a; }
+  .fork-item .tag.b { color: #7a8a9a; }
+  .fork-item .tag.c { color: #8a7a8a; }
+  .fork-item .rec { color: #b8a88a; }
+
+  .table-wrap { overflow-x: auto; margin: 32px 0; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  table th {
+    text-align: left;
+    padding: 12px 16px;
+    border-bottom: 0.5px solid rgba(190,180,165,0.15);
+    color: #b0a898;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    font-size: 12px;
+  }
+
+  table td {
+    padding: 14px 16px;
+    border-bottom: 0.5px solid rgba(190,180,165,0.06);
+    color: #8a8580;
+    line-height: 1.6;
+    vertical-align: top;
+  }
+
+  table td strong { color: #c4bfb5; font-weight: 500; }
+
+  .insight-box {
+    margin: 32px 0;
+    padding: 24px 28px;
+    border-left: 3px solid rgba(190,180,165,0.2);
+    background: rgba(190,180,165,0.02);
+    border-radius: 0 4px 4px 0;
+  }
+
+  .insight-box p {
+    margin-bottom: 0;
+    font-size: 14px;
+    color: #b0a898;
+    line-height: 1.8;
+  }
+
+  .insight-box strong { color: #d6d0c4; }
+
+  .prob-bar {
+    height: 6px;
+    border-radius: 3px;
+    margin-top: 6px;
+  }
+
+  .prob-bar.high { background: rgba(190,150,100,0.3); }
+  .prob-bar.mid  { background: rgba(130,150,170,0.3); }
+  .prob-bar.low  { background: rgba(150,130,150,0.3); }
+
+  .source-index {
+    margin-top: 60px;
+    padding-top: 30px;
+    border-top: 0.5px solid rgba(190,180,165,0.1);
+  }
+
+  .source-index ol {
+    list-style: none;
+    counter-reset: src;
+  }
+
+  .source-index li {
+    counter-increment: src;
+    font-size: 13px;
+    color: #5e5a55;
+    line-height: 1.8;
+    padding: 4px 0;
+  }
+
+  .source-index li::before {
+    content: "[" counter(src) "] ";
+    color: #7a746e;
+  }
+
+  .source-index li a {
+    color: #8a8580;
+    text-decoration: none;
+    border-bottom: 0.5px solid rgba(190,180,165,0.15);
+  }
+
+  .source-index li a:hover {
+    color: #b0a898;
+    border-bottom-color: rgba(190,180,165,0.3);
+  }
+
+  @media (max-width: 640px) {
+    .content { padding: 48px 16px 80px; }
+    .chain-step { flex-direction: column; gap: 4px; }
+    .chain-step .num { text-align: left; min-width: auto; }
+    .stats-strip { gap: 12px; }
+    .stat-card { min-width: 100px; padding: 14px 10px; }
+    .stat-card .num { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== Hero ===== -->
+<div class="hero">
+  <div class="bg"></div>
+  <div class="line-h"></div>
+  <canvas id="halo"></canvas>
+
+  <div class="container">
+    <div class="title">波斯棋局</div>
+    <div class="subtitle">PERSIAN GAMBIT</div>
+    <div class="divider"></div>
+    <div class="tagline">2026 美伊战争 · 因果链推演</div>
+  </div>
+
+  <div class="scroll-hint" onclick="document.getElementById('content').scrollIntoView({behavior:'smooth'})">
+    SCROLL ↓
+  </div>
+</div>
+
+<!-- ===== Analysis Content ===== -->
+<div id="content" class="content">
+
+  <!-- Stats Strip -->
+  <div class="stats-strip">
+    <div class="stat-card">
+      <div class="num">$100-120</div>
+      <div class="label">Brent 原油区间（美元/桶）</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">440.9kg</div>
+      <div class="label">伊朗 60% 浓缩铀存量</div>
+    </div>
+    <div class="stat-card">
+      <div class="num">~20%</div>
+      <div class="label">霍尔木兹海峡全球石油通道占比</div>
+    </div>
+  </div>
+
+  <div class="insight-box">
+    <p><strong>核心洞察</strong>：霍尔木兹海峡不是这场战争的背景板——它是这场战争的第一因。只要全球经济的动脉从这条21海里宽的水道流过，美国就必须在"遏制伊朗"与"容纳伊朗"之间永续振荡。2026年的炮火，只是这个结构的最新一次呼吸。</p>
+  </div>
+
+  <!-- ===== 前导链 ===== -->
+  <h2>⬆️ 前导链 · 这场战争是怎么来的？</h2>
+
+  <div class="chain-block">
+    <div class="chain-step">
+      <div class="num">第1层</div>
+      <div class="text"><strong>2026年2月28日，美以联合对伊朗发动突袭</strong> —— 击毙最高领袖哈梅内伊，打击核设施与军事目标 <em>[Britannica 2026]</em></div>
+    </div>
+    <div class="chain-step">
+      <div class="num">第2层</div>
+      <div class="text"><strong>2月26日美伊阿曼谈判破裂</strong> —— 美国要求彻底弃核，伊朗要求先解除制裁。双方谈判立场不可调和，60天外交窗口关闭 <em>[CNN 2026]</em></div>
+    </div>
+    <div class="chain-step">
+      <div class="num">第3层</div>
+      <div class="text"><strong>伊朗核突破在即</strong> —— 战前伊朗拥有440kg以上60%浓缩铀，breakout时间估计仅12周。以色列将伊朗核武装视为生存威胁 <em>[IAEA 2026]</em></div>
+    </div>
+    <div class="chain-step">
+      <div class="num">第4层</div>
+      <div class="text"><strong>2025年6月「午夜之锤」行动</strong> —— 美国已先手打击纳坦兹、伊斯法罕、福尔多三处核设施。但IAEA确认"大量设施幸存"，核能力未被根除 <em>[ANS 2026]</em></div>
+    </div>
+    <div class="chain-step">
+      <div class="num">第5层</div>
+      <div class="text"><strong>JCPOA 机制不可逆破产</strong> —— 2018年美国单方面退出伊核协议 → 2020年伊朗重启浓缩 → 2021年停止执行附加议定书 → 2025年已无核约束框架。每一次协议破裂都使下一次协议更难达成，因为双方都证明了对方的承诺不可信</div>
+    </div>
+    <div class="chain-step">
+      <div class="num">第6层</div>
+      <div class="text"><strong>美伊之间不存在可置信承诺机制</strong> —— 美国总统换届可单方面推翻前任协议（2018特朗普退出奥巴马签的JCPOA），伊朗方面最高领袖的更迭也重置谈判参数。双方都没有制度性保障让协议存活超过一届政府</div>
+    </div>
+  </div>
+
+  <div class="first-cause">
+    <p><strong>第一因 · 地理宿命 × 能源依赖 × 承诺不可置信。</strong><br>
+    <span style="color:#5e5a55;font-size:13px;">→ 霍尔木兹海峡的地理位置是物理常量（不可改变）。全球经济的石油依赖是结构常量（缓慢变化）。美伊国内政治导致的承诺不可置信是制度常量（双方都无法克服）。三个常量的乘积 = 永续的遏制-冲突-谈判-破裂循环。2026年的战争不是例外，是这个循环的又一次峰值。</span></p>
+  </div>
+
+  <!-- ===== 后推链 ===== -->
+  <h2>⬇️ 后推链 · 战争会走向哪里？</h2>
+
+  <div class="chain-block">
+    <div class="chain-step">
+      <div class="num">第1步</div>
+      <div class="text">
+        <strong>停火脆弱维持，但无全面协议</strong> —— 4月7日停火以来，美军与伊朗未直接交火。但特朗普5月1日宣布"敌对行动已终止"的同时表示"可能恢复攻击"取决于伊朗行为。IRGC警告战争"很可能恢复"。双方都在用停火窗口重新部署 <em>[CBS News 2026.5.1]</em>
+      </div>
+    </div>
+
+    <div class="chain-step">
+      <div class="num">第2步</div>
+      <div class="text">
+        <strong>美国海军封锁 × 经济绞杀持续</strong> —— 霍尔木兹海峡事实上关闭：伊朗阻止油轮出港，美国阻止伊朗石油出口。伊朗石油出口骤降，里亚尔崩溃，通胀失控。但全球油价维持$100+，G7被迫释放3-4亿桶战略储备 <em>[Dallas Fed 2026]</em>
+      </div>
+    </div>
+
+    <div class="chain-step">
+      <div class="num">第3步</div>
+      <div class="text">
+        <strong>伊斯兰堡谈判陷入僵局</strong> —— 巴基斯坦斡旋的面对面谈判在核未来和海峡开放问题上拉锯。伊朗提出先停火+开放海峡，再谈核问题；美国要求先弃核。顺序之争即实质之争 <em>[NYT 2026.4.26]</em>
+        <span class="fork">↳ 分叉点 · 伊朗政权的韧性是被低估还是被高估？</span>
+      </div>
+    </div>
+
+    <div class="chain-step">
+      <div class="num">第4步</div>
+      <div class="text">
+        <strong>三条路径从分叉点展开：</strong>
+        <span class="path-a">路径 A · 经济窒息 → 政权内爆（概率 ~20%）：制裁+封锁+战争破坏叠加，里亚尔崩盘触发大规模内乱。IRGC内部派系分裂。新领导人接受实质性弃核以换取生存空间。</span>
+        <span class="path-b">路径 B · 受控对抗 → 脆弱交易（概率 ~50%）：伊朗政权受伤但存活。双方各退半步——伊朗接受IAEA核查+浓缩上限，换取分阶段解除制裁+霍尔木兹海峡复航。本质是JCPOA 2.0。</span>
+        <span class="path-c">路径 C · 政权硬化 → 冲突重燃（概率 ~30%）：经济绞杀反使政权凝聚民族主义。伊朗重启60%+浓缩，代理人网络全线激活。2026年Q3-Q4冲突重新升级，可能扩大到伊拉克和叙利亚。</span>
+      </div>
+    </div>
+
+    <div class="chain-step">
+      <div class="num">第5步</div>
+      <div class="text">
+        <strong>（沿路径B主路径）「JCPOA 2.0」达成</strong> —— 协议框架：伊朗同意浓缩上限5% + IAEA全面核查 + 海峡复航；美国同意分阶段解除石油制裁 + 不寻求政权更迭的默示保证。油价回落至$70-85区间，全球通胀压力缓解 <em>[Guardian 2026.3.3 四场景]</em>
+      </div>
+    </div>
+
+    <div class="chain-step">
+      <div class="num">第6步</div>
+      <div class="text">
+        <strong>协议执行期（2026-2028）：持续摩擦但不破裂</strong> —— 美国国会对解除制裁附加条件；IRGC通过代理人（胡塞、真主党残部）测试美国红线；伊朗内部强硬派指责协议"出卖革命成果"。但双方都有维持协议的动机：美国需要低油价，伊朗需要经济复苏
+      </div>
+    </div>
+
+    <div class="chain-step">
+      <div class="num">第7步</div>
+      <div class="text">
+        <strong>结构回归（2028-2032）</strong> —— 美国下一届政府面临同样的选择：要么继续执行协议（被批评为"绥靖"），要么退出协议（重启对抗）。伊朗的核知识是隐性的——设施可监控，人才不可销毁。新一轮浓缩若重启，breakout时间将更短。周期重新开始
+      </div>
+    </div>
+
+    <div class="chain-step">
+      <div class="num">第8步</div>
+      <div class="text">
+        <strong>稳态 · 「受控的永久紧张」</strong> —— 这不是和平，也不是战争。这是一种新的均衡态：
+        <span class="fork">伊朗保留核阈值能力但不可 overt 核武装</span>
+        <span class="fork">美国维持海湾永久军事存在（第五舰队+地区基地）</span>
+        <span class="fork">霍尔木兹海峡周期性成为博弈筹码，但不会永久关闭</span>
+        <span class="fork">代理人战争转移至也门、叙利亚、伊拉克的低强度消耗</span>
+        <span class="fork">油价永久性含入"伊朗风险溢价"（+$5-10/桶）</span>
+        <span class="fork" style="border-left-color:rgba(180,160,140,0.2);color:#b8a88a;">→ 为什么这是稳态：因为双方都无力打破三个常量。地理不变，能源依赖缓慢变，承诺不可置信无法修复。任何一方改变现状的代价都超过接受现状的代价。</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 替代场景 ===== -->
+  <h2>⚠️ 低概率 · 高冲击场景</h2>
+
+  <div class="fork-box">
+    <h4>场景 X · 伊朗获取核武器（概率 ~5%）</h4>
+    <div class="fork-item">
+      <span class="tag a">触发</span>
+      <span>停火期伊朗在未被监控的地下设施完成90%浓缩 → 进行临界测试 → 宣布拥核</span>
+    </div>
+    <div class="fork-item">
+      <span class="tag a">后果</span>
+      <span>沙特、土耳其、埃及启动核计划 → 中东多极核军备竞赛 → 全球核不扩散体系崩溃 → 美国面临"接受一个有核伊朗还是发动全面战争"的终极选择</span>
+    </div>
+  </div>
+
+  <div class="fork-box">
+    <h4>场景 Y · 美伊大交易（概率 ~3%）</h4>
+    <div class="fork-item">
+      <span class="tag b">触发</span>
+      <span>中国在台海/南海的军事行动使美国战略重心不可逆东移 → 美国需要一个稳定的中东后方 → 类似1972年尼克松对中国的大交易逻辑</span>
+    </div>
+    <div class="fork-item">
+      <span class="tag b">后果</span>
+      <span>美伊关系全面正常化 → 伊朗重新融入全球金融体系 → 中东地缘格局根本重组 → 以色列-沙特-伊朗三角关系重塑</span>
+    </div>
+  </div>
+
+  <!-- ===== 因果全图 ===== -->
+  <h2>⚡ 因果全图</h2>
+
+  <div class="map-container">霍尔木兹海峡（地理常量） × 石油依赖（结构常量） × 承诺不可置信（制度常量）
+  → JCPOA 退出 → 伊朗核升级 → 谈判破裂
+  → <strong style="color:#d6d0c4;">[2026.2.28 美以突袭伊朗]</strong>
+  → 哈梅内伊身亡 → 伊朗报复 + 海峡关闭
+  → 美国海军封锁 → 经济绞杀 vs 石油危机
+  → 停火（4月7日）→ 伊斯兰堡谈判
+  → <strong style="color:#b8a88a;">分叉三路径</strong>
+  → 路径A(20%) 政权内爆 → 全面弃核
+  → 路径B(50%) 脆弱交易 → JCPOA 2.0 → 协议摩擦 → 结构回归
+  → 路径C(30%) 冲突重燃 → 扩大战争
+  → <strong style="color:#d6d0c4;">稳态：「受控的永久紧张」</strong></div>
+
+  <!-- ===== 关键分叉点 ===== -->
+  <h2>关键分叉点</h2>
+
+  <div class="fork-box">
+    <h4>分叉 1 · 伊朗政权韧性</h4>
+    <div class="fork-item">
+      <span class="tag a">内爆</span>
+      <span>经济绞杀超过政权承受阈值 → 伊斯兰共和国崩溃 → 权力真空 → 核材料失控风险</span>
+    </div>
+    <div class="fork-item">
+      <span class="tag b">存活</span>
+      <span class="rec">政权受伤但存活 → 接受部分让步换生存空间 → JCPOA 2.0 ← 概率最高</span>
+    </div>
+    <div class="fork-item">
+      <span class="tag c">硬化</span>
+      <span>外部压力凝聚内部 → 民族主义动员 → 冲突重新升级</span>
+    </div>
+  </div>
+
+  <div class="fork-box">
+    <h4>分叉 2 · 美国国内政治周期</h4>
+    <div class="fork-item">
+      <span class="tag a">延续</span>
+      <span>2028年选举若产生对伊朗强硬派总统 → 退出JCPOA 2.0 → 周期重来（类似2018）</span>
+    </div>
+    <div class="fork-item">
+      <span class="tag b">收缩</span>
+      <span class="rec">若美国战略重心进一步东移（中国）→ 容忍一个受控的伊朗 → 协议长期化</span>
+    </div>
+  </div>
+
+  <div class="fork-box">
+    <h4>分叉 3 · 中国角色</h4>
+    <div class="fork-item">
+      <span class="tag a">搭便车</span>
+      <span class="rec">中国继续当最大受益者：低价伊朗石油 + 不承担军事成本 + 批评美国单边主义 ← 当前行为</span>
+    </div>
+    <div class="fork-item">
+      <span class="tag b">介入</span>
+      <span>若石油供应严重威胁中国经济 → 中国可能主动斡旋甚至施压伊朗接受协议</span>
+    </div>
+  </div>
+
+  <!-- ===== 各方损益表 ===== -->
+  <h2>各方损益表（当前状态 · 2026年5月）</h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>方</th><th>得</th><th>失</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>美国</strong></td>
+          <td>摧毁伊朗大部分战略设施；击杀哈梅内伊；展示军事决心；强化海湾盟友关系</td>
+          <td>15名军人阵亡；$100+油价推高国内通胀；战争权力法争议；中俄借机扩大影响；战后无清晰政治目标</td>
+        </tr>
+        <tr>
+          <td><strong>伊朗</strong></td>
+          <td>政权未崩溃；IRGC展示了反击能力；民族主义暂时凝聚民心；部分核能力幸存</td>
+          <td>最高领袖身亡；3,300+人死亡；核设施与军事基础设施遭重创；石油出口崩溃；里亚尔贬值加速；代理人网络被削弱</td>
+        </tr>
+        <tr>
+          <td><strong>以色列</strong></td>
+          <td>消除最紧迫的伊朗核威胁；战略威慑力提升；地区安全环境短期改善</td>
+          <td>19名平民+军人死亡；伊朗导弹展示了突破铁穹的能力；黎巴嫩边境冲突再起；与美国在中东长期战略上存在分歧</td>
+        </tr>
+        <tr>
+          <td><strong>中国</strong></td>
+          <td>低价获取伊朗石油（战前占伊朗出口75%+）；批评美国单边主义积累外交资本；借机扩大中东影响力</td>
+          <td>$100+油价推高国内生产成本；海峡封锁威胁能源安全；一带一路中东段风险溢价；被迫增加战略石油储备支出</td>
+        </tr>
+        <tr>
+          <td><strong>俄罗斯</strong></td>
+          <td>美国战略资源被牵制在中东（减轻乌克兰方向压力）；油价上涨增加财政收入；展示"末日飞机"等军事外交信号</td>
+          <td>高油价未必能完全转化为收入（制裁限制出口）；与伊朗的军事技术合作被打断；中东影响力被稀释</td>
+        </tr>
+        <tr>
+          <td><strong>海湾国家</strong></td>
+          <td>伊朗被削弱；美国安全保障强化；油价上涨增加财政收入</td>
+          <td>海峡封锁威胁自身出口通道；冲突外溢风险；高油价加速全球能源转型（长期不利）</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ===== 模型压缩 ===== -->
+  <h2>🧩 模型压缩</h2>
+
+  <div class="insight-box">
+    <p><strong>结构模式</strong>：<strong>咽喉点 × 不可调和的战略目标 = 永久受控紧张</strong>。当一方控制了一个不可替代的地理/技术/资源节点，而其他方不能接受该方利用这个节点获取战略优势时，结果不是战争或和平的二选一，而是永续的危机管理循环。</p>
+  </div>
+
+  <p><strong>通用性验证：</strong></p>
+
+  <div class="chain-step">
+    <div class="num" style="min-width:80px;">台海</div>
+    <div class="text">台湾海峡是全球半导体供应链的咽喉点（台积电生产全球90%以上先进芯片）× 中美对台湾最终地位的主张不可调和 → 永久紧张，周期性危机（1996、2022-2026），无最终解决</div>
+  </div>
+  <div class="chain-step">
+    <div class="num" style="min-width:80px;">稀土</div>
+    <div class="text">中国控制全球60%+稀土开采和90%+加工 × 清洁能源转型需要稀土× 中美技术脱钩不可逆 → 永续供应链博弈，各方在"去风险"与"去中国化"之间反复摆动</div>
+  </div>
+  <div class="chain-step">
+    <div class="num" style="min-width:80px;">苏伊士</div>
+    <div class="text">埃及/苏伊士运河（全球12%贸易通过）同样适用 → 1956年苏伊士危机正是此模式的早期案例。每当埃及政权变动，运河控制权即成为全球博弈焦点</div>
+  </div>
+
+  <p style="margin-top: 20px;"><strong>模式识别信号：</strong>当出现的冲突具备以下三个特征时，启动此模型——（1）一个物理上不可替代的通行节点；（2）各方对该节点的控制权主张不可调和；（3）任何一方单方面改变现状的代价超过接受现状的代价。满足这三个条件，预测不是"和平"或"战争"，而是"周期性升级 → 危机管理 → 暂时缓和 → 周期性升级"。</p>
+
+  <!-- ===== 对中国的影响 ===== -->
+  <h2>🇨🇳 对中国的三层次影响</h2>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>层次</th><th>影响</th><th>时间维度</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>短期</strong></td>
+          <td>油价上涨推高工业成本；一带一路中东项目风险溢价上升；霍尔木兹封锁威胁中国石油进口（中国约40%进口石油经此水道）</td>
+          <td>2026年</td>
+        </tr>
+        <tr>
+          <td><strong>中期</strong></td>
+          <td>加速能源转型投资（减少石油依赖的额外动力）；加强战略石油储备；深化与俄罗斯、中亚的能源合作以分散风险</td>
+          <td>2027-2030</td>
+        </tr>
+        <tr>
+          <td><strong>长期</strong></td>
+          <td>美国陷入中东的战略资源消耗为中国在其他区域创造空间（类似乌克兰战争）；但如果中国在台海采取行动，美国可能"镜像"使用经济绞杀策略（封锁马六甲海峡？）——这是一个深层战略互疑的正反馈循环</td>
+          <td>2030+</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ===== 来源 ===== -->
+  <div class="source-index">
+    <h2 style="border-left:none; padding-left:0; font-size:20px;">来源</h2>
+    <ol>
+      <li><a href="https://www.britannica.com/event/2026-Iran-war">Britannica — 2026 Iran War (Comprehensive Overview)</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/2026_Iran_war">Wikipedia — 2026 Iran War</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Timeline_of_the_2026_Iran_war">Wikipedia — Timeline of the 2026 Iran War</a></li>
+      <li><a href="https://www.cbsnews.com/news/trump-iran-war-powers-act-hostilities-terminated/">CBS News — Trump tells Congress "hostilities" with Iran have terminated (2026.5.1)</a></li>
+      <li><a href="https://www.usatoday.com/story/news/world/2026/05/02/trump-iran-war-terminated--live/89903038007/">USA Today — Trump says renewed attacks a 'possibility' (2026.5.2)</a></li>
+      <li><a href="https://www.politico.com/news/2026/05/01/trump-congress-war-terminated-00902681">POLITICO — Trump tells Congress the Iran war has 'terminated' (2026.5.1)</a></li>
+      <li><a href="https://www.aljazeera.com/news/liveblog/2026/5/2/iran-war-live-trump-says-no-early-end-to-war-unhappy-with-tehran-offer">Al Jazeera — Iran war updates: IRGC warns conflict may resume (2026.5.2)</a></li>
+      <li><a href="https://www.aljazeera.com/news/2026/4/21/iran-us-war-four-scenarios-for-whats-next-as-talks-stumble">Al Jazeera — Iran-US war: Four scenarios for what's next (2026.4.21)</a></li>
+      <li><a href="https://www.theguardian.com/world/2026/mar/03/what-next-for-iran-after-the-bombing-four-scenarios">The Guardian — Four scenarios: possible outcomes of the US-Israel war on Iran (2026.3.3)</a></li>
+      <li><a href="https://www.atlanticcouncil.org/dispatches/four-scenarios-for-geopolitics-after-the-iran-war/">Atlantic Council — Four scenarios for geopolitics after the Iran war</a></li>
+      <li><a href="https://www.nytimes.com/2026/04/26/world/middleeast/us-iran-peace-talks-pakistan.html">NYT — What to Know About the U.S.-Iran Peace Talks (2026.4.26)</a></li>
+      <li><a href="https://www.npr.org/2026/04/11/nx-s1-5781760/pakistan-peace-talks-us-iran">NPR — U.S.-Iran peace talks in Islamabad fall through (2026.4.11)</a></li>
+      <li><a href="https://www.cnn.com/2026/04/10/middleeast/us-iran-war-talks-pakistan-what-we-know-intl-hnk">CNN — US-Iran peace talks: what we know (2026.4.10)</a></li>
+      <li><a href="https://www.cnbc.com/2026/04/23/iran-economy-war-charts-rial-oil-strait-hormuz-blockade.html">CNBC — Iran's economy in charts (2026.4.23)</a></li>
+      <li><a href="https://www.cnbc.com/2026/04/21/oil-price-iran-war-middle-east.html">CNBC — How the Iran war shook oil prices (2026.4.21)</a></li>
+      <li><a href="https://www.dallasfed.org/research/economics/2026/0320">Dallas Fed — What the closure of the Strait of Hormuz means for the global economy (2026.3.20)</a></li>
+      <li><a href="https://www.ans.org/news/2026-04-06/article-7911/iaea-provides-updates-on-iran-nuclear-facilities/">ANS — IAEA provides updates on Iran nuclear facilities (2026.4.6)</a></li>
+      <li><a href="https://missilestrikes.com/nuclear-status/">Iran Nuclear Status — Enrichment & Breakout Timeline (2026.5.1)</a></li>
+      <li><a href="https://iranwarroom.com/iran-nuclear-program-status">Iran War Room — Nuclear Program Status 2026</a></li>
+      <li><a href="https://www.understandingwar.org/research/middle-east/iran-update-special-report-may-1-2026/">ISW — Iran Update Special Report (2026.5.1)</a></li>
+      <li><a href="https://www.washingtoninstitute.org/policy-analysis/wartime-role-irans-axis-countering-proxy-and-terrorist-threats">Washington Institute — The Wartime Role of Iran's "Axis"</a></li>
+      <li><a href="https://foreignpolicy.com/2026/03/02/iran-war-hezbollah-lebabon-houthis-yemen-iraq-proxies/">Foreign Policy — Iran's Proxies Are Out for Themselves for Now (2026.3.2)</a></li>
+      <li><a href="https://gjia.georgetown.edu/conflict-security/the-war-against-iran-and-global-risks-tell-me-how-this-ends/">Georgetown Journal — The War Against Iran and Global Risks</a></li>
+      <li><a href="https://www.rfi.fr/cn/%E4%B8%93%E6%A0%8F%E6%A3%80%E7%B4%A2/%E4%B8%AD%E5%8D%8E%E4%B8%96%E7%95%8C/20260312-%E4%BC%8A%E6%9C%97%E7%9C%9F%E7%9A%84%E8%A2%AB%E4%B8%AD%E5%9B%BD%E5%92%8C%E4%BF%84%E7%BD%97%E6%96%AF-%E6%8A%9B%E5%BC%83-%E4%BA%86%E5%90%97">RFI — 伊朗真的被中国和俄罗斯"抛弃"了吗？(2026.3.12)</a></li>
+      <li><a href="https://www.fmprc.gov.cn/fyrbt_673021/202604/t20260413_11890974.shtml">中国外交部 — 郭嘉昆主持例行记者会 (2026.4.13)</a></li>
+      <li><a href="https://www.dw.com/zh/%E4%BC%8A%E6%9C%97%E5%86%B2%E7%AA%81%E4%B8%8B%E7%9A%84%E4%B8%AD%E4%BF%84%E5%8D%9A%E5%BC%88%E5%90%84%E5%8F%96%E6%89%80%E9%9C%80%E4%BD%9C%E5%A3%81%E4%B8%8A%E8%A7%82/a-76226745">DW — 伊朗冲突下的中俄博弈 (2026.3.8)</a></li>
+      <li><a href="https://www.chinanews.com.cn/gj/2026/05-02/10614635.shtml">中新网 — 美伊最新局势一文速览 (2026.5.2)</a></li>
+      <li><a href="https://factually.co/fact-checks/military/most-likely-outcome-of-iran-war-projections-and-scenarios-9b3159">Factually — Most Likely Outcome of the Iran War</a></li>
+      <li><a href="https://westwoodgroup.com/insight/iran-war-scenario-analysis/">Westwood Group — Iran War Scenario Analysis (Probability-Weighted)</a></li>
+    </ol>
+  </div>
+
+</div>
+
+<script>
+(function() {
+  const canvas = document.getElementById('halo');
+  const ctx = canvas.getContext('2d');
+  let W, H;
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const particles = [];
+  const COUNT = 45;
+
+  function createParticle() {
+    return {
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() < 0.2 ? 1.2 + Math.random() * 2.5 : 0.3 + Math.random() * 1.0,
+      vx: (Math.random() - 0.5) * 0.15,
+      vy: -0.08 - Math.random() * 0.28,
+      alpha: 0.12 + Math.random() * 0.28,
+      pulseSpeed: 0.003 + Math.random() * 0.008,
+      pulseOffset: Math.random() * Math.PI * 2,
+      hue: Math.random() < 0.6 ? 20 : 210,
+      saturation: 8 + Math.random() * 12,
+      lightness: 55 + Math.random() * 30,
+    };
+  }
+
+  for (let i = 0; i < COUNT; i++) {
+    const p = createParticle();
+    p.y = Math.random() * H;
+    particles.push(p);
+  }
+
+  function drawParticle(p) {
+    const pulse = Math.sin(p.pulseOffset + performance.now() * p.pulseSpeed) * 0.5 + 0.5;
+    const a = p.alpha * (0.5 + pulse * 0.5);
+    const color = `hsla(${p.hue}, ${p.saturation}%, ${p.lightness}%, ${a})`;
+    const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4);
+    glow.addColorStop(0, color);
+    glow.addColorStop(0.3, `hsla(${p.hue}, ${p.saturation}%, ${p.lightness}%, ${a * 0.3})`);
+    glow.addColorStop(1, 'transparent');
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r * 4, 0, Math.PI * 2);
+    ctx.fillStyle = glow;
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, W, H);
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.y < -20) { p.y = H + 20; p.x = Math.random() * W; }
+      if (p.x < -20) { p.x = W + 20; }
+      if (p.x > W + 20) { p.x = -20; }
+      drawParticle(p);
+    }
+    requestAnimationFrame(animate);
+  }
+  animate();
+})();
+</script>
+
+</body>
+</html>
